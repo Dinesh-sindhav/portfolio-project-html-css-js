@@ -1,0 +1,459 @@
+<!--
+Filename: Portfolio_HTML_CSS_JS.html
+Description: Full single-file HTML portfolio (HTML + CSS + JS) that imitates a modern, animated portfolio like Kunj Desai's.
+Instructions: Save this file as 'index.html' and open in browser. All assets use placeholders; replace with your images, certificates, and project links.
+
+Features included:
+- Hero with animated headline and CTA
+- Navbar with smooth scroll
+- About section
+- Skills with animated bars
+- Certificates carousel (simple JS-driven)
+- Projects grid with hover effects and modals
+- Contact form (front-end only) with validation
+- Footer
+- Responsive layout + media queries
+- Vanilla JS animations (no libraries)
+
+Replace placeholders (images, project links, certificate images, resume link) with real content.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Digital Portfolio</title>
+  <meta name="description" content="Modern portfolio showcasing projects, certificates and skills">
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+  <style>
+    /* ===== Reset & base ===== */
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#6ee7b7; --muted:#94a3b8; --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --max-width:1100px; --radius:14px;
+      --ff: 'Inter', system-ui, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:var(--ff); background:linear-gradient(180deg,#051025 0%, #071226 60%, #071229 100%); color:#e6eef8; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      line-height:1.4;
+    }
+    a{color:inherit; text-decoration:none}
+    img{max-width:100%; display:block}
+    .container{max-width:var(--max-width); margin:0 auto; padding:0 20px}
+
+    /* ===== Navbar ===== */
+    .nav{position:fixed; top:18px; left:0; right:0; display:flex; justify-content:center; z-index:60}
+    .nav-inner{background:var(--glass); backdrop-filter:blur(6px); border-radius:12px; padding:10px 18px; display:flex; gap:14px; align-items:center}
+    .brand{font-weight:700; letter-spacing:0.6px; display:flex; gap:10px; align-items:center}
+    .brand b{color:var(--accent)}
+    .nav-links{display:flex; gap:12px; font-weight:600}
+    .nav-links a{padding:6px 8px; border-radius:8px}
+    .nav-links a:hover{background:var(--glass-2)}
+
+    /* ===== Hero ===== */
+	        .hero {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 160px 80px 100px;
+        background: linear-gradient(145deg, #0a0a0a, #1b1b1b);
+        flex-wrap: wrap;
+        }
+
+        .hero img {
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 80px;
+        border: 3px solid #555;
+        box-shadow: 0 0 25px rgba(255, 255, 255, 0.1);
+        transition: all 0.4s ease;
+        }
+
+        .hero img:hover {
+        transform: rotateY(0deg) rotateX(0deg) scale(1.05);
+        border-color: rgb(254, 254, 255);
+        box-shadow:
+            0 0 30px rgba(146, 150, 255, 0.5),
+            0 0 60px rgba(255, 255, 255, 0.2),
+            inset 0 0 25px rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.1);
+        }
+    header{padding:120px 0 40px}
+    .hero{display:grid; grid-template-columns:1fr 420px; gap:36px; align-items:center}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:28px; border-radius:18px; box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    .headline{font-size:34px; margin:0 0 12px}
+    .badge{display:inline-block; background:rgba(255,255,255,0.035); padding:6px 10px; border-radius:999px; font-weight:700; color:var(--accent); margin-bottom:10px}
+    .lead{color:var(--muted); margin-bottom:18px}
+    .cta{display:flex; gap:12px}
+    .btn{background:linear-gradient(90deg,var(--accent),#34d399); color:#042019; font-weight:800; padding:12px 16px; border-radius:12px; border:none; cursor:pointer}
+    .btn.outline{background:transparent; color:var(--accent); border:1px solid rgba(255,255,255,0.06)}
+
+    /* hero right profile */
+    .profile{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px; border-radius:18px; text-align:center}
+    .profile .avatar{width:200px; height:200px; margin:0 auto 12px; border-radius:50%; overflow:hidden; box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .avatar img{width:100%; height:100%; object-fit:cover}
+    .role{font-weight:700; color:var(--accent)}
+
+    /* Sections */
+    section{padding:64px 0}
+    h2.section-title{font-size:20px; margin:0 0 16px}
+    .card{background:var(--card); padding:18px; border-radius:12px}
+
+    /* About + Skills layout */
+    .two-col{display:grid; grid-template-columns:1fr 420px; gap:28px}
+    .about p{color:var(--muted)}
+    .skills{display:flex; flex-direction:column; gap:12px}
+    .skill{display:flex; justify-content:space-between; gap:12px; align-items:center}
+    .skill-name{width:160px}
+    .skill-bar{flex:1; background:rgba(255,255,255,0.04); height:12px; border-radius:999px; overflow:hidden; position:relative}
+    .skill-bar > i{position:absolute; left:0; top:0; bottom:0; width:0%; background:linear-gradient(90deg,var(--accent),#10b981); border-radius:999px; transition:width 1s ease}
+    .skill-percent{width:48px; text-align:right; color:var(--muted)}
+
+    /* Certificates carousel */
+    .carousel{display:flex; gap:14px; overflow:hidden}
+    .cert{min-width:230px; transform-origin:center; transition:transform .35s ease; border-radius:12px; padding:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow:0 6px 20px rgba(2,6,23,0.5)}
+    .cert img{height:140px; object-fit:cover; border-radius:8px}
+    .cert h4{margin:8px 0 0; font-size:14px}
+    .carousel-controls{display:flex; gap:8px; margin-top:12px}
+    .small-btn{background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); padding:8px 10px; border-radius:10px; cursor:pointer}
+
+    /* Projects grid */
+    .projects-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+    .project{position:relative; overflow:hidden; border-radius:12px}
+    .project img{height:180px; width:100%; object-fit:cover; transition:transform .45s ease}
+    .project:hover img{transform:scale(1.06)}
+    .project-info{position:absolute; left:12px; right:12px; bottom:12px; padding:12px; background:linear-gradient(180deg, rgba(3,7,18,0.1), rgba(1,2,8,0.6)); border-radius:10px}
+    .project-info h3{margin:0 0 6px}
+    .tags{display:flex; gap:8px; flex-wrap:wrap}
+    .tag{background:rgba(255,255,255,0.03); padding:6px 8px; border-radius:8px; font-size:12px}
+
+    /* Modal */
+    .modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:120}
+    .modal.show{display:flex}
+    .modal-back{position:absolute; inset:0; background:rgba(1,4,10,0.7)}
+    .modal-card{position:relative; background:linear-gradient(180deg,#051125,#081226); padding:18px; border-radius:12px; width:90%; max-width:900px; z-index:2}
+    .modal-card .close{position:absolute; right:12px; top:12px; cursor:pointer}
+
+    /* Contact form */
+    form .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    input, textarea{background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); padding:10px 12px; border-radius:10px; color:inherit}
+    textarea{min-height:120px}
+    .muted{color:var(--muted); font-size:13px}
+
+    /* Footer */
+    footer{padding:30px 0; text-align:center; color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:1000px){
+      .hero, .two-col{grid-template-columns:1fr}
+      .projects-grid{grid-template-columns:repeat(2,1fr)}
+      .nav-inner{padding:8px}
+      .profile{order:-1}
+    }
+    @media (max-width:640px){
+      .projects-grid{grid-template-columns:1fr}
+      .nav-links{display:none}
+      header{padding:90px 0 30px}
+      .headline{font-size:26px}
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="nav">
+    <div class="nav-inner container">
+      <div class="brand"> <img src="logo.png\logo.png" alt="logo" style="border-radius:8px"/> <b>MYPORTFOLIO</b></div>
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#certs">Certificates</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- HERO -->
+    <header id="home">
+      <div class="hero">
+        <div class="hero-card">
+          <span class="badge">Open to Work • BCA Student</span>
+          <h1 class="headline">I'm <span style="color:var(--accent)">[Sindhav Dinesh]</span> — Web Developer & Problem Solver</h1>
+          <p class="lead">I build modern, responsive websites and small web apps using HTML, CSS and JavaScript. I focus on clean UI, thoughtful UX and performance.</p>
+          <div class="cta">
+            <button class="btn" onclick="scrollToSection('projects')">See Projects</button>
+            <a class="btn outline" href="#contact">Hire / Contact</a>
+          </div>
+          <div style="margin-top:18px; display:flex; gap:12px; align-items:center">
+            <div class="muted">Experience:</div>
+            <div class="muted">Freelance • Internships • College Projects</div>
+          </div>
+        </div>
+
+        <aside class="profile">
+          <div class="avatar"><img src="profile.png\dinesh.jpg" alt="avatar"></div>
+          <div class="role">Front‑end Developer</div>
+          <div class="muted" style="margin-top:6px">React-ready • HTML • CSS • JavaScript</div>
+          <div style="margin-top:12px; display:flex; gap:8px; justify-content:center">
+            <a class="small-btn" href="#certs">Certificates</a>
+            <a class="small-btn" href="#projects">Projects</a>
+            <a class="small-btn" href="#contact">Resume</a>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <!-- ABOUT + SKILLS -->
+    <section id="about">
+      <div class="two-col">
+        <div>
+          <h2 class="section-title">About Me</h2>
+          <div class="card about">
+            <p>Hello! I'm <strong>[Sindhav Dinesh]</strong>, a BCA student passionate about building practical web projects. I enjoy converting ideas into functional user interfaces and learning new technologies every week.</p>
+
+            <p>I focus on front-end development using HTML, CSS and JavaScript. I also explore backend basics and simple machine learning demos to make my projects more impressive.</p>
+
+            <p class="muted">Tip: Replace these paragraphs with your real summary: education, achievements, and top projects. Keep it clear and short.</p>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-title">Skills</h2>
+          <div class="card">
+            <div class="skills">
+              <div class="skill"><div class="skill-name">HTML & CSS</div><div class="skill-bar"><i style="width:0%"></i></div><div class="skill-percent">95%</div></div>
+              <div class="skill"><div class="skill-name">JavaScript</div><div class="skill-bar"><i style="width:0%"></i></div><div class="skill-percent">88%</div></div>
+              <div class="skill"><div class="skill-name">Responsive Design</div><div class="skill-bar"><i style="width:0%"></i></div><div class="skill-percent">90%</div></div>
+              <div class="skill"><div class="skill-name">Version Control</div><div class="skill-bar"><i style="width:0%"></i></div><div class="skill-percent">75%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CERTIFICATES -->
+    <section id="certs">
+      <h2 class="section-title">Certificates</h2>
+      <div class="card">
+        <div class="carousel" id="cert-carousel">
+          <!-- Replace certificates below with real images -->
+          <div class="cert"><img src="Certificate\HTML & CSS.png" alt="cert"><h4>Certificate: HTML & CSS</h4><div class="muted">Issued by Educba • 2025</div></div>
+          <div class="cert"><img src="Certificate\JavaScript Basics.png" alt="cert"><h4>Certificate: JavaScript Basics</h4><div class="muted">Issued by Educba • 2025</div></div>
+          <div class="cert"><img src="Certificate\Responsive Web.png" alt="cert"><h4>Certificate: Responsive Web</h4><div class="muted">Issued by Educba • 2025</div></div>
+          <div class="cert"><img src="Certificate\Certificate UX Fundamentals.png" alt="cert"><h4>Certificate: UX Fundamentals</h4><div class="muted">Issued by Jeevi Academy • 2025</div></div>
+        </div>
+        <div class="carousel-controls">
+          <button class="small-btn" id="prev-cert">Prev</button>
+          <button class="small-btn" id="next-cert">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <h2 class="section-title">Projects</h2>
+      <div class="card">
+        <div class="projects-grid">
+          <!-- Project 1 -->
+          <div class="project" data-title="Todo App" data-desc="A todo app with localStorage and filters." data-image="https://via.placeholder.com/900x600?text=Project+1">
+            <img src="https://avatars.mds.yandex.net/i?id=6ae151f9d0788892494fdcfdb1e731fea1ad6b94-4256903-images-thumbs&n=13" alt="p1">
+            <div class="project-info">
+              <h3>Todo App</h3>
+              <div class="tags"><span class="tag">HTML</span><span class="tag">JS</span></div>
+            </div>
+          </div>
+
+          <!-- Project 2 -->
+          <div class="project" data-title="Weather App" data-desc="Weather app using OpenWeatherMap API." data-image="https://via.placeholder.com/900x600?text=Project+2">
+            <img src="https://play-lh.googleusercontent.com/5OcM_muKl3e66nHKJv6dZq3hNSVpswFfiBCNkJqQF5EeDp805026bFxKDcP376g9h6A=w480-h960" alt="p2">
+            <div class="project-info">
+              <h3>Weather App</h3>
+              <div class="tags"><span class="tag">API</span><span class="tag">JS</span></div>
+            </div>
+          </div>
+
+          <!-- Project 3 -->
+          <div class="project" data-title="Portfolio" data-desc="This portfolio template created with HTML/CSS/JS." data-image="https://via.placeholder.com/900x600?text=Project+3">
+            <img src="https://img.freepik.com/free-vector/flat-design-colored-portfolio-template_23-2149215470.jpg?semt=ais_hybrid&w=740&q=80" alt="p3">
+            <div class="project-info">
+              <h3>Portfolio Template</h3>
+              <div class="tags"><span class="tag">Design</span><span class="tag">HTML</span></div>
+            </div>
+          </div>
+
+          <!-- Project 4 -->
+          <div class="project" data-title="Expense Tracker" data-desc="Track expenses with categorization and charts." data-image="https://via.placeholder.com/900x600?text=Project+4">
+            <img src="https://mir-s3-cdn-cf.behance.net/projects/404/1590c3202987425.Y3JvcCwxNjE2LDEyNjQsMCww.png" alt="p4">
+            <div class="project-info">
+              <h3>Expense Tracker</h3>
+              <div class="tags"><span class="tag">JS</span><span class="tag">LocalStorage</span></div>
+            </div>
+          </div>
+
+          <!-- Project 5 -->
+          <div class="project" data-title="Quiz App" data-desc="Interactive quiz with timer and scoring." data-image="https://via.placeholder.com/900x600?text=Project+5">
+            <img src="https://images.ui8.net/uploads/0-product-card-image_1622196618717.png" alt="p5">
+            <div class="project-info">
+              <h3>Quiz App</h3>
+              <div class="tags"><span class="tag">JS</span><span class="tag">UX</span></div>
+            </div>
+          </div>
+
+          <!-- Project 6 -->
+          <div class="project" data-title="E‑Shop UI" data-desc="E-commerce UI prototype with product gallery." data-image="https://via.placeholder.com/900x600?text=Project+6">
+            <img src="https://cdn.dribbble.com/users/933660/screenshots/2539073/shot.jpg" alt="p6">
+            <div class="project-info">
+              <h3>E‑Shop UI</h3>
+              <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <h2 class="section-title">Contact</h2>
+      <div class="card">
+        <form id="contact-form" onsubmit="return false">
+          <div class="row">
+            <input id="name" placeholder="Your name" required>
+            <input id="email" placeholder="Your email" required>
+          </div>
+          <div style="margin-top:12px">
+            <input id="subject" placeholder="Subject">
+          </div>
+          <div style="margin-top:12px">
+            <textarea id="message" placeholder="Message" required></textarea>
+          </div>
+          <div style="margin-top:12px; display:flex; gap:10px; align-items:center">
+            <button class="btn" id="sendBtn">Send Message</button>
+            <div class="muted">Or email me at <strong>Sindhavdinesh82@gmail.com</strong></div>
+          </div>
+        </form>
+      </div>
+    </section>
+	<footer class="social-links">
+<a href="https://www.linkedin.com/in/dinesh-sindhav-2081b8396?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank">🔗 LinkedIn</a>
+<a href="https://github.com/sindhavdinesh" target="_blank">🐱 GitHub</a>
+<a href="https://wa.me/qr/JSYINMK53NYEE1" target="_blank">💬 WhatsApp</a>
+<a href="https://www.instagram.com/mr_coder_dinesh?igsh=MXFjc2R6MDd6NWxlNQ==" target="_blank">📸 Instagram</a>
+
+    <footer>
+      <div class="muted">© <span id="year"></span> [Sindhav Dinesh] • Built with HTML, CSS & JS</div>
+    </footer>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="project-modal" aria-hidden="true">
+    <div class="modal-back" onclick="closeModal()"></div>
+    <div class="modal-card">
+      <div class="close" onclick="closeModal()">✕</div>
+      <h3 id="modal-title"></h3>
+      <img id="modal-image" src="" alt="" style="width:100%; margin-top:10px; border-radius:8px">
+      <p id="modal-desc" style="margin-top:10px; color:var(--muted)"></p>
+      <div style="margin-top:12px; display:flex; gap:10px"><a id="modal-demo" class="small-btn" href="#">Live Demo</a> <a id="modal-code" class="small-btn" href="#">Source Code</a></div>
+    </div>
+  </div>
+
+  <script>
+    // small utility
+    const $ = (s, root=document)=> root.querySelector(s);
+    const $$ = (s, root=document)=> Array.from(root.querySelectorAll(s));
+
+    // smooth scroll for nav
+    document.querySelectorAll('.nav-links a').forEach(a=>{
+      a.addEventListener('click', e=>{
+        e.preventDefault(); const id=a.getAttribute('href').slice(1);
+        document.getElementById(id).scrollIntoView({behavior:'smooth', block:'start'});
+      })
+    })
+
+    // Scroll to section helper for CTA
+    function scrollToSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+
+    // Fill year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Animate skill bars when in viewport
+    const skillBars = $$('.skill-bar');
+    function animateSkills(){
+      skillBars.forEach((bar,idx)=>{
+        const percent = bar.parentElement.querySelector('.skill-percent').textContent.replace('%','');
+        const fill = bar.querySelector('i');
+        fill.style.width = percent + '%';
+      })
+    }
+    // trigger when about section visible
+    const aboutSection = document.getElementById('about');
+    const obs = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ animateSkills(); obs.disconnect(); } })
+    },{threshold:0.2});
+    obs.observe(aboutSection);
+
+    // Certificates simple carousel (move by width)
+    const carousel = $('#cert-carousel');
+    let certIndex = 0;
+    const certs = $$('.cert', carousel);
+    function showCert(i){
+      const w = certs[0].offsetWidth + 14; // gap
+      const x = Math.max(0, Math.min(i, certs.length-1));
+      carousel.scrollTo({left: x * w, behavior:'smooth'});
+      certIndex = x;
+      // enlarge center card style
+      certs.forEach((c, idx)=> c.style.transform = idx===x? 'scale(1.02) translateY(-6px)':'scale(0.98)');
+    }
+    $('#prev-cert').addEventListener('click', ()=> showCert(certIndex-1));
+    $('#next-cert').addEventListener('click', ()=> showCert(certIndex+1));
+
+    // Projects: click to open modal
+    $$('.project').forEach(p=>{
+      p.addEventListener('click', ()=>{
+        const title = p.dataset.title; const desc=p.dataset.desc; const img=p.dataset.image;
+        $('#modal-title').textContent = title; $('#modal-desc').textContent = desc; $('#modal-image').src = img;
+        $('#modal-demo').href = '#'; $('#modal-code').href = '#';
+        document.getElementById('project-modal').classList.add('show');
+      })
+    })
+    function closeModal(){ document.getElementById('project-modal').classList.remove('show'); }
+
+    // Contact form: simple front-end validation + fake send
+    $('#sendBtn').addEventListener('click', ()=>{
+      const name = $('#name').value.trim(); const email = $('#email').value.trim(); const msg = $('#message').value.trim();
+      if(!name||!email||!msg){ alert('Please fill required fields'); return; }
+      // fake send: show success
+      $('#sendBtn').textContent = 'Sent ✓'; setTimeout(()=> $('#sendBtn').textContent='Send Message', 1800);
+      // clear form
+      $('#contact-form').reset();
+    })
+
+    // small entrance animations
+    document.addEventListener('DOMContentLoaded', ()=>{
+      document.querySelectorAll('.hero-card, .profile, .card').forEach((el, i)=>{
+        el.style.opacity=0; el.style.transform='translateY(10px)';
+        setTimeout(()=>{ el.style.transition='all 600ms cubic-bezier(.22,.9,.2,1)'; el.style.opacity=1; el.style.transform='translateY(0)'; }, 120 * i);
+      });
+    });
+
+    // keyboard escape to close modal
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+    // make nav smaller on scroll
+    window.addEventListener('scroll', ()=>{
+      const nav = document.querySelector('.nav-inner'); if(window.scrollY>40){ nav.style.transform='scale(.98)'; nav.style.opacity=.98 } else { nav.style.transform='scale(1)'; nav.style.opacity=1 }
+    })
+
+    // handle window resize for carousel centering
+    window.addEventListener('resize', ()=> showCert(certIndex));
+
+  </script>
+</body>
+</html>
